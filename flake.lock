@@ -94,11 +94,11 @@
     "zmx-src-main": {
       "flake": false,
       "locked": {
-        "lastModified": 1795729944,
-        "narHash": "sha256-wBkZajjoQSkvSKIbFaSmzspH2CQId+qN3bahcTUNCvU=",
+        "lastModified": 1795823663,
+        "narHash": "sha256-cFgFio+p6rfWs0Ri1kCP/UNgB0gdKUuDzpJCe0l0QkQ=",
         "owner": "neurosnap",
         "repo": "zmx",
-        "rev": "2401ad76e82e0ad96d6f8b882ebeabcd3c7d23a4",
+        "rev": "b669159ad2875e9eb67e352f09aab986d2fcc232",
         "type": "github"
       },
       "original": {
