@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Build both packages for this runner's system, smoke test them, push them to
 # the zmx cache and pin the ones that pass. cachix-action may already have
-# pushed them as they were built; the smoke test gates only the pin. The cache shares its account's storage limit, and
-# Cachix's GC evicts least recently used paths when the account is full. A fresh
-# zmx-main push is never downloaded before its first switch, so without a pin it
-# can be gone by the time a machine updates its lock. A pin protects each
-# path's runtime closure.
+# pushed them as they were built; the smoke test gates only the pin.
+#
+# The cache shares its account's storage limit, and Cachix's GC evicts least
+# recently used paths when the account is full. A fresh zmx-main push is never
+# downloaded before its first switch, so without a pin it can be gone by the
+# time a machine updates its lock. A pin protects each path's runtime closure.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
