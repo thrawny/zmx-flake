@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Build both packages for this runner's system, smoke test them, push them to
+# the zmx cache and pin the ones that pass. cachix-action may already have
+# pushed them as they were built; the smoke test gates only the pin.
+#
+# The cache shares its account's storage limit, and Cachix's GC evicts least
+# recently used paths when the account is full. A fresh zmx-main push is never
+# downloaded before its first switch, so without a pin it can be gone by the
+# time a machine updates its lock. A pin protects each path's runtime closure.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+for attr in zmx zmx-main; do
+  out=$(nix build ".#$attr" --no-link --print-out-paths)
+  "$out/bin/zmx" --version
+  cachix push zmx "$out"
+
+  system=$(nix eval --raw ".#$attr.system")
+  # Machines bump their lock at their own pace, so keep the last 20 builds of
+  # each package. A revision count, unlike an age limit, still covers the
+  # current lock after a long quiet spell. Runs that rebuild an unchanged
+  # package pin it again and use a slot; 20 leaves room for that.
+  cachix pin zmx "$attr-$system" "$out" --keep-revisions 20
+done
