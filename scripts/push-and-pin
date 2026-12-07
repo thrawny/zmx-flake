@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Build both packages for this runner's system, push them to the zmx cache and
+# pin them. The cache shares its account's storage limit, and Cachix's GC evicts
+# least recently used paths when the account is full. A fresh zmx-main push is
+# never downloaded before its first switch, so without a pin it can be gone by
+# the time a machine updates its lock. A pin protects each path's runtime closure.
+set -euo pipefail
+
+system=$(nix eval --raw --impure --expr builtins.currentSystem)
+
+# Upstream main moves every few days and consumers bump their lock at their own
+# pace, so keep main builds by age. The release changes rarely; keep the last few.
+pin() {
+  local attr=$1 out=$2
+  case $attr in
+  zmx-main) cachix pin zmx "$attr-$system" "$out" --keep-days 90 ;;
+  *) cachix pin zmx "$attr-$system" "$out" --keep-revisions 3 ;;
+  esac
+}
+
+for attr in zmx zmx-main; do
+  out=$(nix build ".#$attr" --no-link --print-out-paths)
+  cachix push zmx "$out"
+  pin "$attr" "$out"
+done

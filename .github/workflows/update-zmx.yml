@@ -164,11 +164,8 @@ jobs:
           name: zmx
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      - name: Build and push Linux packages
-        run: |
-          set -euo pipefail
-          nix build .#zmx --print-out-paths | cachix push zmx
-          nix build .#zmx-main --print-out-paths | cachix push zmx
+      - name: Build, push and pin Linux packages
+        run: scripts/push-and-pin
 
       - name: Smoke test Linux packages
         run: |
@@ -198,11 +195,8 @@ jobs:
           name: zmx
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      - name: Build and push Darwin packages
-        run: |
-          set -euo pipefail
-          nix build .#zmx --print-out-paths | cachix push zmx
-          nix build .#zmx-main --print-out-paths | cachix push zmx
+      - name: Build, push and pin Darwin packages
+        run: scripts/push-and-pin
 
       - name: Smoke test Darwin packages
         run: |
