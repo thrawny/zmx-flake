@@ -21,13 +21,14 @@ for attr in zmx zmx-main; do
   # own pace. A revision count, unlike an age limit, still covers the current
   # lock after a long quiet spell.
   zmx-main) cachix pin zmx "zmx-main-$system" "$out" --keep-revisions 20 ;;
-  # Every run pins the release again, so one shared pin would fill its
-  # revision count with copies of the current release. Each version gets its
-  # own pin; two revisions cover a rebuild of the same version.
+  # Every run pins the release again, and a version can be rebuilt as a new
+  # path when the build inputs change. A pin per path keeps each one without
+  # re-pins of the current path pushing older ones out.
   *)
-    version=$(basename "$out" | cut -d- -f3-)
+    name=$(basename "$out")
+    version=$(cut -d- -f3- <<<"$name")
     [ -n "$version" ] || { echo "no version in $out" >&2; exit 1; }
-    cachix pin zmx "zmx-$version-$system" "$out" --keep-revisions 2
+    cachix pin zmx "zmx-$version-${name:0:8}-$system" "$out" --keep-revisions 1
     ;;
   esac
 done
