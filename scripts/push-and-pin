@@ -16,19 +16,9 @@ for attr in zmx zmx-main; do
   cachix push zmx "$out"
 
   system=$(nix eval --raw ".#$attr.system")
-  case $attr in
-  # Upstream main moves every few days and machines bump their lock at their
-  # own pace. A revision count, unlike an age limit, still covers the current
-  # lock after a long quiet spell.
-  zmx-main) cachix pin zmx "zmx-main-$system" "$out" --keep-revisions 20 ;;
-  # Every run pins the release again, and a version can be rebuilt as a new
-  # path when the build inputs change. A pin per path keeps each one without
-  # re-pins of the current path pushing older ones out.
-  *)
-    name=$(basename "$out")
-    version=$(cut -d- -f3- <<<"$name")
-    [ -n "$version" ] || { echo "no version in $out" >&2; exit 1; }
-    cachix pin zmx "zmx-$version-${name:0:8}-$system" "$out" --keep-revisions 1
-    ;;
-  esac
+  # Machines bump their lock at their own pace, so keep the last 20 builds of
+  # each package. A revision count, unlike an age limit, still covers the
+  # current lock after a long quiet spell. Runs that rebuild an unchanged
+  # package pin it again and use a slot; 20 leaves room for that.
+  cachix pin zmx "$attr-$system" "$out" --keep-revisions 20
 done
