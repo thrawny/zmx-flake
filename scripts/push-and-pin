@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build both packages for this runner's system, smoke test them, push them to
-# the zmx cache and pin them. The cache shares its account's storage limit, and
+# the zmx cache and pin the ones that pass. cachix-action may already have
+# pushed them as they were built; the smoke test gates only the pin. The cache shares its account's storage limit, and
 # Cachix's GC evicts least recently used paths when the account is full. A fresh
 # zmx-main push is never downloaded before its first switch, so without a pin it
 # can be gone by the time a machine updates its lock. A pin protects each
@@ -20,8 +21,13 @@ for attr in zmx zmx-main; do
   # own pace. A revision count, unlike an age limit, still covers the current
   # lock after a long quiet spell.
   zmx-main) cachix pin zmx "zmx-main-$system" "$out" --keep-revisions 20 ;;
-  # Every run pins the release again, so a revision count would fill up with
-  # copies of the current release. One pin per release, kept until removed.
-  *) cachix pin zmx "zmx-$(basename "$out" | cut -d- -f3-)-$system" "$out" ;;
+  # Every run pins the release again, so one shared pin would fill its
+  # revision count with copies of the current release. Each version gets its
+  # own pin; two revisions cover a rebuild of the same version.
+  *)
+    version=$(basename "$out" | cut -d- -f3-)
+    [ -n "$version" ] || { echo "no version in $out" >&2; exit 1; }
+    cachix pin zmx "zmx-$version-$system" "$out" --keep-revisions 2
+    ;;
   esac
 done
